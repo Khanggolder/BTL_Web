@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/auth_check.php';
+require_once __DIR__ . '/../includes/pagination.php';
 
 
 require_admin($pdo);
@@ -159,8 +160,15 @@ if (($action === 'edit' || $action === 'view') && $course_id > 0) {
 }
 
 $course_lessons = [];
+$course_lessons_total = 0;
+$course_lessons_pagination = lh_pagination_state(0, 8, 'lessons_page');
 if ($action === 'view' && $course_id > 0) {
-    $stmt = $pdo->prepare("SELECT * FROM lessons WHERE course_id = ? ORDER BY order_index ASC");
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM lessons WHERE course_id = ?");
+    $stmt->execute([$course_id]);
+    $course_lessons_total = (int) $stmt->fetchColumn();
+    $course_lessons_pagination = lh_pagination_state($course_lessons_total, 8, 'lessons_page');
+
+    $stmt = $pdo->prepare("SELECT * FROM lessons WHERE course_id = ? ORDER BY order_index ASC LIMIT {$course_lessons_pagination['per_page']} OFFSET {$course_lessons_pagination['offset']}");
     $stmt->execute([$course_id]);
     $course_lessons = $stmt->fetchAll() ?: [];
 }
@@ -172,18 +180,25 @@ if (isset($_GET['success'])) {
 
 
 $courses = [];
+$courses_total = 0;
+$courses_pagination = lh_pagination_state(0, 10, 'page');
 if ($action === 'list') {
     try {
-        $sql = "SELECT * FROM courses";
+        $where = '';
         $params = [];
 
         if ($search !== '') {
-            $sql .= " WHERE title LIKE ? OR category LIKE ? OR instructor LIKE ?";
+            $where = " WHERE title LIKE ? OR category LIKE ? OR instructor LIKE ?";
             $search_param = "%$search%";
             $params = [$search_param, $search_param, $search_param];
         }
 
-        $sql .= " ORDER BY id DESC";
+        $count_stmt = $pdo->prepare("SELECT COUNT(*) FROM courses" . $where);
+        $count_stmt->execute($params);
+        $courses_total = (int) $count_stmt->fetchColumn();
+        $courses_pagination = lh_pagination_state($courses_total, 10, 'page');
+
+        $sql = "SELECT * FROM courses" . $where . " ORDER BY id DESC LIMIT {$courses_pagination['per_page']} OFFSET {$courses_pagination['offset']}";
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         $courses = $stmt->fetchAll() ?: [];
@@ -348,6 +363,52 @@ if ($action === 'list') {
             overflow-wrap: anywhere;
         }
 
+
+        @media (max-width: 760px) {
+            .admin-courses-table-wrap {
+                overflow-x: auto;
+                overflow-y: hidden;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 8px;
+            }
+
+            .admin-courses-table {
+                min-width: 1180px;
+                width: 1180px;
+                max-width: none;
+                table-layout: auto;
+            }
+
+            .admin-courses-table th,
+            .admin-courses-table td {
+                white-space: nowrap;
+            }
+
+            .admin-courses-table th:nth-child(2),
+            .admin-courses-table td:nth-child(2) {
+                width: 520px !important;
+                white-space: normal;
+            }
+
+            .admin-course-title {
+                display: block;
+                -webkit-line-clamp: unset;
+                -webkit-box-orient: initial;
+                overflow: visible;
+                white-space: normal;
+            }
+            .admin-course-cell {
+                display: block;
+            }
+
+            .admin-course-cell img {
+                display: none;
+            }
+
+            .admin-course-actions {
+                flex-wrap: nowrap;
+            }
+        }
         .admin-course-actions {
             display: flex;
             justify-content: center;
@@ -550,6 +611,7 @@ if ($action === 'list') {
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
+                        <?php lh_render_pagination($courses_pagination, ['search' => $search]); ?>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -605,6 +667,7 @@ if ($action === 'list') {
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
+                        <?php lh_render_pagination($course_lessons_pagination, ['action' => 'view', 'id' => $course_id]); ?>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>

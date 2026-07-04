@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/video_helper.php';
 require_once __DIR__ . '/../includes/auth_check.php';
+require_once __DIR__ . '/../includes/pagination.php';
 require_once __DIR__ . '/../includes/quiz_schema.php';
 ensure_quiz_schema($pdo);
 
@@ -194,6 +195,8 @@ if ($action === 'delete' && $lesson_id > 0) {
 
 $all_courses = [];
 $filtered_courses = [];
+$filtered_courses_total = 0;
+$filtered_courses_pagination = lh_pagination_state(0, 8, 'courses_page');
 $categories = [];
 try {
     $all_courses = $pdo->query("SELECT id, title, category, level FROM courses ORDER BY id DESC")->fetchAll() ?: [];
@@ -225,7 +228,16 @@ try {
         $course_sql .= " WHERE " . implode(" AND ", $course_where);
     }
 
-    $course_sql .= " ORDER BY id DESC";
+        $count_sql = "SELECT COUNT(*) FROM courses";
+    if (!empty($course_where)) {
+        $count_sql .= " WHERE " . implode(" AND ", $course_where);
+    }
+    $stmt = $pdo->prepare($count_sql);
+    $stmt->execute($course_params);
+    $filtered_courses_total = (int) $stmt->fetchColumn();
+    $filtered_courses_pagination = lh_pagination_state($filtered_courses_total, 8, 'courses_page');
+
+    $course_sql .= " ORDER BY id DESC LIMIT {$filtered_courses_pagination['per_page']} OFFSET {$filtered_courses_pagination['offset']}";
     $stmt = $pdo->prepare($course_sql);
     $stmt->execute($course_params);
     $filtered_courses = $stmt->fetchAll() ?: [];
@@ -297,15 +309,23 @@ if (($action === 'edit' || $action === 'view') && $lesson_id > 0) {
 $lesson_youtube_id = extract_youtube_video_id($lesson_data['video_url'] ?? '');
 $lesson_google_drive_url = google_drive_preview_url($lesson_data['video_url'] ?? '');
 $lessons = [];
+$lessons_total = 0;
+$lessons_pagination = lh_pagination_state(0, 10, 'page');
 if ($action === 'list' && $selected_course_id > 0) {
     try {
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM lessons WHERE course_id = ?");
+        $stmt->execute([$selected_course_id]);
+        $lessons_total = (int) $stmt->fetchColumn();
+        $lessons_pagination = lh_pagination_state($lessons_total, 10, 'page');
+
         $sql = "
             SELECT l.*, c.title AS course_title, c.category, c.level
             FROM lessons l
             JOIN courses c ON c.id = l.course_id
             WHERE l.course_id = ?
+            ORDER BY c.id DESC, l.order_index ASC
+            LIMIT {$lessons_pagination['per_page']} OFFSET {$lessons_pagination['offset']}
         ";
-        $sql .= " ORDER BY c.id DESC, l.order_index ASC";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$selected_course_id]);
         $lessons = $stmt->fetchAll() ?: [];
@@ -974,6 +994,7 @@ if (isset($_GET['success'])) {
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
+                                <?php lh_render_pagination($filtered_courses_pagination, ['search' => $search, 'category' => $category_filter, 'level' => $level_filter]); ?>
                         <?php endif; ?>
                     </div>
                 <?php else: ?>
@@ -1040,6 +1061,7 @@ if (isset($_GET['success'])) {
                                     <?php endforeach; ?>
                                 </tbody>
                                                             </table>
+                                <?php lh_render_pagination($lessons_pagination, ['course_id' => $selected_course_id, 'search' => $search, 'category' => $category_filter, 'level' => $level_filter]); ?>
                             </div>
                         <?php endif; ?>
                     </div>

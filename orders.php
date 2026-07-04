@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth_check.php';
+require_once __DIR__ . '/includes/pagination.php';
 
 
 require_login();
@@ -8,8 +9,15 @@ require_login();
 $user_id = $_SESSION['user_id'];
 $error_msg = '';
 
+$orders = [];
+$order_total = 0;
+$order_pagination = lh_pagination_state(0, 6, 'page');
 try {
-    
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE user_id = ?");
+    $stmt->execute([$user_id]);
+    $order_total = (int) $stmt->fetchColumn();
+    $order_pagination = lh_pagination_state($order_total, 6, 'page');
+
     $stmt = $pdo->prepare("
         SELECT o.*, COUNT(oi.id) as total_courses
         FROM orders o
@@ -17,6 +25,7 @@ try {
         WHERE o.user_id = ?
         GROUP BY o.id
         ORDER BY o.id DESC
+        LIMIT {$order_pagination['per_page']} OFFSET {$order_pagination['offset']}
     ");
     $stmt->execute([$user_id]);
     $orders = $stmt->fetchAll() ?: [];
@@ -150,6 +159,7 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
                 <?php endforeach; ?>
             </div>
+            <?php lh_render_pagination($order_pagination); ?>
 
         <?php endif; ?>
 

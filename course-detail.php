@@ -1,8 +1,11 @@
 <?php
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth_check.php';
+require_once __DIR__ . '/includes/pagination.php';
 
 $course_id = intval($_GET['id'] ?? 0);
+$lesson_total = 0;
+$lesson_pagination = lh_pagination_state(0, 8, 'lessons_page');
 
 try {
     
@@ -22,9 +25,12 @@ $level_labels = [
 ];
 
     $page_title = $course['title'];
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM lessons WHERE course_id = ?");
+    $stmt->execute([$course_id]);
+    $lesson_total = (int) $stmt->fetchColumn();
+    $lesson_pagination = lh_pagination_state($lesson_total, 8, 'lessons_page');
 
-    
-    $stmt = $pdo->prepare("SELECT * FROM lessons WHERE course_id = ? ORDER BY order_index ASC");
+    $stmt = $pdo->prepare("SELECT * FROM lessons WHERE course_id = ? ORDER BY order_index ASC LIMIT {$lesson_pagination['per_page']} OFFSET {$lesson_pagination['offset']}");
     $stmt->execute([$course_id]);
     $lessons = $stmt->fetchAll() ?: [];
 
@@ -130,7 +136,7 @@ if ($has_discount) {
                 
                 <div style="display: flex; border-bottom: 2px solid var(--border); margin-bottom: 30px; background-color: var(--bg-card); border-radius: var(--radius-sm); padding: 4px;">
                     <button class="tab-btn active" onclick="switchTab('overview', this)">Tổng quan</button>
-                    <button class="tab-btn" onclick="switchTab('curriculum', this)">Bài học (<?php echo count($lessons); ?>)</button>
+                    <button class="tab-btn" onclick="switchTab('curriculum', this)">Bài học (<?php echo $lesson_total; ?>)</button>
                     <button class="tab-btn" onclick="switchTab('instructor', this)">Giảng viên</button>
                 </div>
 
@@ -176,7 +182,7 @@ if ($has_discount) {
                     <div class="playlist-container" style="margin-top: 0; padding: 24px;">
                         <div class="playlist-header">
                             <h3>Chương trình học</h3>
-                            <span style="font-size: 14px; color: var(--text-muted); font-weight: 600;"><?php echo count($lessons); ?> bài giảng</span>
+                            <span style="font-size: 14px; color: var(--text-muted); font-weight: 600;"><?php echo $lesson_total; ?> bài giảng</span>
                         </div>
 
                         <?php if (empty($lessons)): ?>
@@ -187,7 +193,7 @@ if ($has_discount) {
                                     <div class="playlist-item">
                                         <div class="playlist-item-left">
                                             <i data-lucide="play-circle"></i>
-                                            <span><?php echo htmlspecialchars($lesson['title']); ?></span>
+                                            <span class="curriculum-lesson-title"><?php echo htmlspecialchars($lesson['title']); ?></span>
                                         </div>
                                         
                                         <div class="playlist-item-right">
@@ -195,7 +201,7 @@ if ($has_discount) {
                                             
                                             <?php if ($lesson['is_free'] == 1): ?>
                                                 <button class="preview-link" onclick="openPreviewModal('<?php echo htmlspecialchars($lesson['title']); ?>', '<?php echo htmlspecialchars($lesson['video_url']); ?>')" style="border: none; cursor: pointer;">
-                                                    <i data-lucide="eye" style="width: 12px; height: 12px;"></i> Học thử miễn phí
+                                                    <i data-lucide="eye" style="width: 12px; height: 12px;"></i> Học thử
                                                 </button>
                                             <?php elseif ($is_enrolled): ?>
                                                 <span class="preview-link" style="background-color: var(--primary-light); color: var(--primary);">
@@ -208,6 +214,7 @@ if ($has_discount) {
                                     </div>
                                 <?php endforeach; ?>
                             </div>
+                            <?php lh_render_pagination($lesson_pagination, ['id' => $course_id]); ?>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -396,8 +403,56 @@ if ($has_discount) {
     .tab-content-panel.active-panel {
         display: block;
     }
+    @media (max-width: 640px) {
+        #tab-curriculum .playlist-container {
+            padding: 16px !important;
+        }
 
-    
+        #tab-curriculum .playlist-item {
+            align-items: flex-start;
+            gap: 10px;
+            padding: 14px;
+        }
+
+        #tab-curriculum .playlist-item-left {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: calc(100% - 132px);
+            gap: 8px;
+        }
+
+        #tab-curriculum .playlist-item-left svg {
+            flex: 0 0 auto;
+        }
+
+        #tab-curriculum .curriculum-lesson-title {
+            min-width: 0;
+            max-width: 100%;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.45;
+        }
+
+        #tab-curriculum .playlist-item-right {
+            width: 124px;
+            flex: 0 0 auto;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: flex-start;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        #tab-curriculum .preview-link {
+            max-width: 124px;
+            justify-content: center;
+            text-align: center;
+            white-space: normal;
+            line-height: 1.25;
+        }
+    }
     @keyframes zoomIn {
         from { transform: scale(0.95); opacity: 0; }
         to { transform: scale(1); opacity: 1; }
@@ -443,5 +498,9 @@ if ($has_discount) {
         }
     });
 </script>
+
+
+
+
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -27,14 +27,14 @@ try {
 ?>
 
 
-<section class="hero cinematic-hero">
+<section class="hero cinematic-hero index-zoom-fit-hero">
     <video class="hero-video" autoplay loop muted playsinline aria-hidden="true">
         <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260314_131748_f2ca2a28-fed7-44c8-b9a9-bd9acdd5ec31.mp4" type="video/mp4">
     </video>
     <div class="hero-overlay"></div>
 
-    <div class="container hero-inner">
-        <div class="hero-content">
+    <div class="container hero-inner index-zoom-fit-container">
+        <div class="hero-content index-zoom-fit-content">
             <div class="hero-tag liquid-glass animate-fade-rise">
                 <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
                 <span>LearnHub</span>
@@ -64,7 +64,7 @@ try {
 </section>
 
 
-<section class="section" style="background: linear-gradient(180deg, #f8fbff 0%, #eef6ff 48%, #f0fdf4 100%);">
+<section class="section index-zoom-fit-section" style="background: linear-gradient(180deg, #f8fbff 0%, #eef6ff 48%, #f0fdf4 100%);">
     <div class="container">
         
         <div class="section-header">
@@ -165,5 +165,74 @@ try {
     </div>
 </section>
 
+<style>
+    @media (min-width: 1000px) and (max-width: 1600px) {
+        .index-zoom-fit-hero {
+            min-height: 74vh;
+            padding-top: 112px;
+            padding-bottom: 76px;
+        }
 
+        .index-zoom-fit-container,
+        .index-zoom-fit-section > .container {
+            width: min(94%, 1200px);
+        }
+
+        .index-zoom-fit-content {
+            max-width: 680px;
+            transform: translateY(-70px);
+            gap: 22px;
+        }
+
+        .index-zoom-fit-hero .hero-tag {
+            padding: 7px 15px;
+            font-size: 18px;
+        }
+
+        .index-zoom-fit-hero .hero-title {
+            max-width: 780px;
+            font-size: clamp(60px, 5.4vw, 69px);
+            line-height: 1.04;
+        }
+
+        .index-zoom-fit-hero .hero-desc {
+            max-width: 600px;
+            font-size: 16px;
+            line-height: 1.72;
+        }
+
+        .index-zoom-fit-hero .hero-cta,
+        .index-zoom-fit-hero .hero-cta-secondary {
+            min-height: 48px;
+            padding: 11px 20px;
+            font-size: 14px;
+        }
+
+        .index-zoom-fit-section {
+            padding-top: 64px;
+            padding-bottom: 64px;
+        }
+
+        .index-zoom-fit-section .section-header {
+            margin-bottom: 38px;
+        }
+
+        .index-zoom-fit-section .section-title {
+            font-size: 30px;
+        }
+
+        .index-zoom-fit-section .grid-3 {
+            gap: 26px;
+        }
+
+        .index-zoom-fit-section .card-body {
+            padding: 20px;
+        }
+
+        .index-zoom-fit-section .card-title {
+            font-size: 18px;
+            line-height: 1.36;
+        }
+    }
+</style>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

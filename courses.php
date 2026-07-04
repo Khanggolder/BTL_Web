@@ -1,6 +1,7 @@
 <?php
 $page_title = "Khóa học - Danh sách chương trình đào tạo";
 require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/pagination.php';
 
 
 $search = trim($_GET['search'] ?? '');
@@ -289,20 +290,16 @@ try {
                     </div>
                 <?php endforeach; ?>
             </div>
-            <?php if ($total_pages > 1): ?>
-                <nav class="course-pagination" aria-label="Phân trang khóa học">
-                    <?php $pagination_params = ['search' => $search, 'category' => $category, 'level' => $level, 'sort' => $sort]; ?>
-                    <?php if ($page > 1): ?>
-                        <a href="courses.php?<?php echo htmlspecialchars(http_build_query(array_merge($pagination_params, ['page' => $page - 1]))); ?>" aria-label="Trang trước"><i data-lucide="chevron-left"></i></a>
-                    <?php endif; ?>
-                    <?php for ($page_number = max(1, $page - 2); $page_number <= min($total_pages, $page + 2); $page_number++): ?>
-                        <a href="courses.php?<?php echo htmlspecialchars(http_build_query(array_merge($pagination_params, ['page' => $page_number]))); ?>" class="<?php echo $page_number === $page ? 'active' : ''; ?>" <?php echo $page_number === $page ? 'aria-current="page"' : ''; ?>><?php echo $page_number; ?></a>
-                    <?php endfor; ?>
-                    <?php if ($page < $total_pages): ?>
-                        <a href="courses.php?<?php echo htmlspecialchars(http_build_query(array_merge($pagination_params, ['page' => $page + 1]))); ?>" aria-label="Trang sau"><i data-lucide="chevron-right"></i></a>
-                    <?php endif; ?>
-                </nav>
-            <?php endif; ?>
+            <?php
+                lh_render_pagination([
+                    'page' => $page,
+                    'per_page' => $per_page,
+                    'total_items' => $total_courses,
+                    'total_pages' => $total_pages,
+                    'offset' => $offset,
+                    'page_param' => 'page',
+                ], ['search' => $search, 'category' => $category, 'level' => $level, 'sort' => $sort]);
+            ?>
         <?php endif; ?>
 
     </div>
@@ -313,43 +310,7 @@ try {
     .course-mobile-level-filter {
         display: none;
     }
-
-    .course-pagination {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 34px;
-    }
-
-    .course-pagination a {
-        width: 40px;
-        height: 40px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--bg-card);
-        color: var(--text-main);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        font-weight: 800;
-    }
-
-    .course-pagination a:hover,
-    .course-pagination a.active {
-        border-color: var(--primary);
-        background: var(--primary);
-        color: white;
-    }
-
-    .course-pagination svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    @media (max-width: 640px) {
+@media (max-width: 640px) {
         .course-category-pills {
             display: none !important;
         }

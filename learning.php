@@ -3,6 +3,7 @@ require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth_check.php';
 require_once __DIR__ . '/includes/video_helper.php';
 require_once __DIR__ . '/includes/quiz_schema.php';
+require_once __DIR__ . '/includes/pagination.php';
 ensure_quiz_schema($pdo);
 require_login();
 
@@ -269,12 +270,24 @@ try {
     }
 
     $note_search = trim($_GET['note_search'] ?? '');
+    $note_total = 0;
+    $note_pagination = lh_pagination_state(0, 5, 'notes_page');
     if ($note_search !== '') {
-        $stmt = $pdo->prepare("SELECT n.*, l.title AS lesson_title FROM lesson_notes n JOIN lessons l ON l.id = n.lesson_id WHERE n.user_id = ? AND l.course_id = ? AND (n.content COLLATE utf8mb4_unicode_ci LIKE ? OR l.title COLLATE utf8mb4_unicode_ci LIKE ?) ORDER BY n.updated_at DESC");
         $search_pattern = '%' . $note_search . '%';
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM lesson_notes n JOIN lessons l ON l.id = n.lesson_id WHERE n.user_id = ? AND l.course_id = ? AND (n.content COLLATE utf8mb4_unicode_ci LIKE ? OR l.title COLLATE utf8mb4_unicode_ci LIKE ?)");
+        $stmt->execute([$user_id, $course_id, $search_pattern, $search_pattern]);
+        $note_total = (int) $stmt->fetchColumn();
+        $note_pagination = lh_pagination_state($note_total, 5, 'notes_page');
+
+        $stmt = $pdo->prepare("SELECT n.*, l.title AS lesson_title FROM lesson_notes n JOIN lessons l ON l.id = n.lesson_id WHERE n.user_id = ? AND l.course_id = ? AND (n.content COLLATE utf8mb4_unicode_ci LIKE ? OR l.title COLLATE utf8mb4_unicode_ci LIKE ?) ORDER BY n.updated_at DESC LIMIT {$note_pagination['per_page']} OFFSET {$note_pagination['offset']}");
         $stmt->execute([$user_id, $course_id, $search_pattern, $search_pattern]);
     } else {
-        $stmt = $pdo->prepare("SELECT n.*, l.title AS lesson_title FROM lesson_notes n JOIN lessons l ON l.id = n.lesson_id WHERE n.user_id = ? AND n.lesson_id = ? ORDER BY n.updated_at DESC");
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM lesson_notes n JOIN lessons l ON l.id = n.lesson_id WHERE n.user_id = ? AND n.lesson_id = ?");
+        $stmt->execute([$user_id, $lesson_id]);
+        $note_total = (int) $stmt->fetchColumn();
+        $note_pagination = lh_pagination_state($note_total, 5, 'notes_page');
+
+        $stmt = $pdo->prepare("SELECT n.*, l.title AS lesson_title FROM lesson_notes n JOIN lessons l ON l.id = n.lesson_id WHERE n.user_id = ? AND n.lesson_id = ? ORDER BY n.updated_at DESC LIMIT {$note_pagination['per_page']} OFFSET {$note_pagination['offset']}");
         $stmt->execute([$user_id, $lesson_id]);
     }
     $notes = $stmt->fetchAll() ?: [];
@@ -366,7 +379,7 @@ require_once __DIR__ . '/includes/header.php';
                         </form>
                         <?php if ($note_search !== ''): ?>
                             <div class="note-search-summary">
-                                <span>Tìm thấy <?php echo count($notes); ?> kết quả cho “<?php echo htmlspecialchars($note_search); ?>”</span>
+                                <span>Tìm thấy <?php echo $note_total; ?> kết quả cho “<?php echo htmlspecialchars($note_search); ?>”</span>
                                 <a href="learning.php?course_id=<?php echo $course_id; ?>&lesson_id=<?php echo $lesson_id; ?>&tab=notes">Xóa tìm kiếm</a>
                             </div>
                         <?php endif; ?>
@@ -403,6 +416,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <?php endforeach; ?>
                             <?php endif; ?>
                         </div>
+                        <?php lh_render_pagination($note_pagination, ['course_id' => $course_id, 'lesson_id' => $lesson_id, 'tab' => 'notes', 'note_search' => $note_search]); ?>
                     </div>
 
 

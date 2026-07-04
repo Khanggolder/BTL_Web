@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/auth_check.php';
+require_once __DIR__ . '/../includes/pagination.php';
 
 require_admin($pdo);
 
@@ -13,6 +14,7 @@ $search = trim($_GET['search'] ?? '');
 $user_data = [];
 $user_orders = [];
 $user_enrollments = [];
+$user_enrollments_pagination = lh_pagination_state(0, 8, 'enrollments_page');
 $user_stats = ['orders' => 0, 'enrollments' => 0];
 $order_status_labels = [
     'PENDING' => 'Chờ duyệt',
@@ -184,33 +186,48 @@ if ($action === 'view' && $target_user_id > 0) {
     $stmt->execute([$target_user_id]);
     $user_orders = $stmt->fetchAll() ?: [];
 
+        $user_enrollments_pagination = lh_pagination_state((int) $user_stats['enrollments'], 8, 'enrollments_page');
     $stmt = $pdo->prepare("
         SELECT e.id AS enrollment_id, e.course_id, e.enrolled_at, e.active, c.title, c.category
         FROM enrollments e
         JOIN courses c ON c.id = e.course_id
         WHERE e.user_id = ? AND e.active = 1
         ORDER BY e.enrolled_at DESC
+        LIMIT {$user_enrollments_pagination['per_page']} OFFSET {$user_enrollments_pagination['offset']}
     ");
     $stmt->execute([$target_user_id]);
     $user_enrollments = $stmt->fetchAll() ?: [];
 }
 
 $users = [];
+$users_total = 0;
+$users_pagination = lh_pagination_state(0, 12, 'page');
 if ($action === 'list') {
-    $sql = "
-        SELECT u.*, GROUP_CONCAT(ur.role) AS roles
+    $from_sql = "
         FROM users u
         LEFT JOIN user_roles ur ON u.id = ur.user_id
     ";
+    $where = '';
     $params = [];
 
     if ($search !== '') {
-        $sql .= " WHERE u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?";
+        $where = " WHERE u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?";
         $search_param = "%$search%";
         $params = [$search_param, $search_param, $search_param];
     }
 
-    $sql .= " GROUP BY u.id ORDER BY u.id DESC";
+    $count_stmt = $pdo->prepare("SELECT COUNT(DISTINCT u.id) " . $from_sql . $where);
+    $count_stmt->execute($params);
+    $users_total = (int) $count_stmt->fetchColumn();
+    $users_pagination = lh_pagination_state($users_total, 12, 'page');
+
+    $sql = "
+        SELECT u.*, GROUP_CONCAT(ur.role) AS roles
+        " . $from_sql . $where . "
+        GROUP BY u.id
+        ORDER BY u.id DESC
+        LIMIT {$users_pagination['per_page']} OFFSET {$users_pagination['offset']}
+    ";
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $users = $stmt->fetchAll() ?: [];
@@ -335,6 +352,7 @@ if ($action === 'list') {
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
+                        <?php lh_render_pagination($user_enrollments_pagination, ['action' => 'view', 'id' => $target_user_id]); ?>
                     <?php endif; ?>
                 </div>
 
@@ -484,6 +502,7 @@ if ($action === 'list') {
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
+                            <?php lh_render_pagination($users_pagination, ['search' => $search]); ?>
                         </form>
                     <?php endif; ?>
                 </div>

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/auth_check.php';
+require_once __DIR__ . '/../includes/pagination.php';
 
 require_admin($pdo);
 
@@ -265,9 +266,10 @@ if (($action === 'edit' || $action === 'view') && $order_id > 0) {
 }
 
 $orders = [];
+$orders_total = 0;
+$orders_pagination = lh_pagination_state(0, 10, 'page');
 if ($action === 'list') {
-    $sql = "
-        SELECT o.*, u.full_name, u.email, COUNT(oi.id) AS course_count
+    $from_sql = "
         FROM orders o
         JOIN users u ON o.user_id = u.id
         LEFT JOIN order_items oi ON o.id = oi.order_id
@@ -285,10 +287,20 @@ if ($action === 'list') {
         $params[] = $search_param;
         $params[] = $search_param;
     }
-    if (!empty($where)) {
-        $sql .= " WHERE " . implode(" AND ", $where);
-    }
-    $sql .= " GROUP BY o.id ORDER BY o.id DESC";
+    $where_sql = !empty($where) ? " WHERE " . implode(" AND ", $where) : "";
+
+    $count_stmt = $pdo->prepare("SELECT COUNT(DISTINCT o.id) " . $from_sql . $where_sql);
+    $count_stmt->execute($params);
+    $orders_total = (int) $count_stmt->fetchColumn();
+    $orders_pagination = lh_pagination_state($orders_total, 10, 'page');
+
+    $sql = "
+        SELECT o.*, u.full_name, u.email, COUNT(oi.id) AS course_count
+        " . $from_sql . $where_sql . "
+        GROUP BY o.id
+        ORDER BY o.id DESC
+        LIMIT {$orders_pagination['per_page']} OFFSET {$orders_pagination['offset']}
+    ";
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $orders = $stmt->fetchAll() ?: [];
@@ -666,6 +678,7 @@ if ($action === 'list') {
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
+                        <?php lh_render_pagination($orders_pagination, ['status' => $status_filter, 'search' => $search]); ?>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth_check.php';
+require_once __DIR__ . '/includes/pagination.php';
 
 
 require_login();
@@ -46,13 +47,21 @@ try {
 
 
 $enrolled_courses = [];
+$course_total = 0;
+$course_pagination = lh_pagination_state(0, 6, 'courses_page');
 try {
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND active = 1");
+    $stmt->execute([$user_id]);
+    $course_total = (int) $stmt->fetchColumn();
+    $course_pagination = lh_pagination_state($course_total, 6, 'courses_page');
+
     $stmt = $pdo->prepare("
         SELECT c.* 
         FROM courses c
         JOIN enrollments e ON c.id = e.course_id
         WHERE e.user_id = ? AND e.active = 1
         ORDER BY e.enrolled_at DESC
+        LIMIT {$course_pagination['per_page']} OFFSET {$course_pagination['offset']}
     ");
     $stmt->execute([$user_id]);
     $enrolled_courses = $stmt->fetchAll() ?: [];
@@ -62,12 +71,20 @@ try {
 
 
 $orders = [];
+$order_total = 0;
+$order_pagination = lh_pagination_state(0, 8, 'orders_page');
 try {
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE user_id = ?");
+    $stmt->execute([$user_id]);
+    $order_total = (int) $stmt->fetchColumn();
+    $order_pagination = lh_pagination_state($order_total, 8, 'orders_page');
+
     $stmt = $pdo->prepare("
         SELECT * 
         FROM orders 
         WHERE user_id = ? 
         ORDER BY id DESC
+        LIMIT {$order_pagination['per_page']} OFFSET {$order_pagination['offset']}
     ");
     $stmt->execute([$user_id]);
     $orders = $stmt->fetchAll() ?: [];
@@ -146,8 +163,8 @@ require_once __DIR__ . '/includes/header.php';
                 
                 
                 <div style="display: flex; border-bottom: 2px solid var(--border); margin-bottom: 24px; background-color: var(--bg-card); border-radius: var(--radius-sm); padding: 4px;">
-                    <button class="tab-btn active" onclick="switchProfileTab('courses', this)" style="flex-grow: 1;">Khóa học đã sở hữu (<?php echo count($enrolled_courses); ?>)</button>
-                    <button class="tab-btn" onclick="switchProfileTab('orders', this)" style="flex-grow: 1;">Đơn hàng đã mua (<?php echo count($orders); ?>)</button>
+                    <button class="tab-btn active" onclick="switchProfileTab('courses', this)" style="flex-grow: 1;">Khóa học đã sở hữu (<?php echo $course_total; ?>)</button>
+                    <button class="tab-btn" onclick="switchProfileTab('orders', this)" style="flex-grow: 1;">Đơn hàng đã mua (<?php echo $order_total; ?>)</button>
                 </div>
 
                 
@@ -177,6 +194,7 @@ require_once __DIR__ . '/includes/header.php';
                                 </div>
                             <?php endforeach; ?>
                         </div>
+                        <?php lh_render_pagination($course_pagination, ['orders_page' => $_GET['orders_page'] ?? 1]); ?>
                     <?php endif; ?>
                 </div>
 
@@ -229,6 +247,7 @@ require_once __DIR__ . '/includes/header.php';
                                 </table>
                             </div>
                         </div>
+                        <?php lh_render_pagination($order_pagination, ['courses_page' => $_GET['courses_page'] ?? 1]); ?>
                     <?php endif; ?>
                 </div>
 
