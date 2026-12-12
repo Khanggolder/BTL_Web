@@ -1,94 +1,142 @@
-# LearnHub
+# LearnHub — Nền tảng học trực tuyến
 
-LearnHub là website bán khóa học và học trực tuyến được xây dựng bằng PHP thuần, MySQL, HTML, CSS và JavaScript. Dự án có hai phần chính: giao diện người dùng để xem/mua/học khóa học và trang quản trị để quản lý dữ liệu hệ thống.
+> Hệ thống bán, quản lý và học khóa học trực tuyến bằng PHP thuần và MySQL/MariaDB.
 
-## Tổng quan chức năng
+[![PHP](https://img.shields.io/badge/PHP-8.0%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![Database](https://img.shields.io/badge/MySQL%20%2F%20MariaDB-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/) [![Frontend](https://img.shields.io/badge/HTML%20%2F%20CSS%20%2F%20JS-E34F26?logo=html5&logoColor=white)](#công-nghệ) [![Payment](https://img.shields.io/badge/Payment-Sandbox%20%2F%20Demo-64748B)](#thanh-toán)
 
-### Phía người dùng
+## Tổng quan
 
-- Đăng ký, đăng nhập, đăng xuất tài khoản.
-- Xem trang chủ, trang giới thiệu, liên hệ, FAQ, điều khoản và chính sách.
-- Xem danh sách khóa học đã xuất bản.
-- Tìm kiếm, lọc theo danh mục/cấp độ, sắp xếp và phân trang khóa học.
-- Xem chi tiết khóa học, giá, giảm giá, giảng viên, curriculum và bài học thử.
-- Thêm khóa học vào giỏ hàng, mua ngay và checkout.
-- Thanh toán bằng chuyển khoản thủ công, MoMo Sandbox hoặc các cổng mô phỏng PayPal/VNPay/thẻ.
-- Xem lịch sử đơn hàng, trạng thái đơn và phân trang đơn hàng.
-- Xem/cập nhật hồ sơ cá nhân, avatar URL, khóa học đã mua và đơn hàng có phân trang.
-- Vào học sau khi đã có quyền học trong bảng `enrollments`.
-- Học video từ URL MP4, YouTube hoặc Google Drive preview.
-- Lưu tiến độ học, vị trí video, trạng thái xem video và trạng thái hoàn thành bài.
-- Làm quiz trắc nghiệm theo từng bài học.
-- Xem kết quả quiz, làm lại quiz và đồng bộ trạng thái hoàn thành bài học.
-- Ghi chú theo bài học và vị trí video, có tìm kiếm và phân trang ghi chú.
+LearnHub hỗ trợ quy trình khám phá khóa học, đặt hàng, thanh toán, học video, làm bài kiểm tra và theo dõi tiến độ. Hệ thống gồm giao diện học viên và trang quản trị nội dung, tài khoản, đơn hàng. Đây là dự án học tập và trình diễn kỹ thuật full-stack; các cổng thanh toán mô phỏng không xử lý giao dịch tài chính thực tế.
 
-### Phía quản trị
+## Mục lục
 
-- Dashboard thống kê tổng quan khóa học, học viên, đơn hàng và doanh thu.
-- Quản lý khóa học: thêm, xem, sửa, xóa, tìm kiếm, phân trang và xóa hàng loạt.
-- Quản lý bài học: thêm, xem, sửa, xóa, lọc theo khóa học, phân trang, video, học thử và thứ tự bài.
-- Quản lý quiz ngay trong bài học: tạo quiz, sửa quiz, xóa quiz, thêm/sửa/xóa câu hỏi và đáp án.
-- Trang xem chi tiết bài học có preview video, thông tin bài học và phần xem quiz nếu có.
-- Quản lý đơn hàng: tạo/sửa/xóa, duyệt, hủy, lọc trạng thái, phân trang và đồng bộ quyền học.
-- Quản lý người dùng: thêm/sửa/xóa, tìm kiếm, phân trang, khóa/kích hoạt tài khoản, cấp/thu hồi quyền admin và quyền học.
-- Các trang admin đều kiểm tra quyền `ROLE_ADMIN`.
+- [Tính năng](#tính-năng)
+- [Công nghệ](#công-nghệ)
+- [Kiến trúc](#kiến-trúc)
+- [Cài đặt và chạy dự án](#cài-đặt-và-chạy-dự-án)
+- [Phân quyền](#phân-quyền)
+- [Quy trình nghiệp vụ](#quy-trình-nghiệp-vụ)
+- [Thanh toán](#thanh-toán)
+- [Cơ sở dữ liệu](#cơ-sở-dữ-liệu)
+- [Cấu trúc mã nguồn](#cấu-trúc-mã-nguồn)
+- [Kiểm tra và trình diễn](#kiểm-tra-và-trình-diễn)
+- [Giới hạn và hướng phát triển](#giới-hạn-và-hướng-phát-triển)
+- [Quy ước phát triển](#quy-ước-phát-triển)
 
-## Tài khoản test: 
+## Tính năng
 
-- Email: khanggolder2209@gmail.com
-- Mật khẩu: 123456
+### Khách truy cập và học viên
 
-## Công nghệ sử dụng
+| Module | Chức năng |
+| --- | --- |
+| Tài khoản | Đăng ký, đăng nhập, đăng xuất; cập nhật họ tên, số điện thoại, avatar URL. |
+| Khám phá khóa học | Xem khóa đã xuất bản; tìm kiếm, lọc danh mục/cấp độ, sắp xếp, phân trang. |
+| Chi tiết khóa học | Mô tả, giảng viên, giá, giảm giá, danh sách bài học, khóa liên quan, video học thử. |
+| Giỏ hàng | Thêm, xóa, mua ngay; kiểm tra khóa đã sở hữu và mục trùng. |
+| Đơn hàng | Checkout, chọn phương thức thanh toán, xem kết quả và lịch sử đơn. |
+| Học trực tuyến | Truy cập với enrollment active; phát MP4, YouTube, Google Drive preview. |
+| Tiến độ | Lưu vị trí video với trình phát hỗ trợ; theo dõi trạng thái bài học và tiến độ khóa. |
+| Quiz | Làm trắc nghiệm, chấm điểm, xem kết quả, làm lại và cập nhật hoàn thành. |
+| Ghi chú | Thêm, sửa, xóa ghi chú theo bài và mốc video; tìm kiếm, phân trang. |
+| Giao diện | Responsive; trang giới thiệu, liên hệ, FAQ, điều khoản và chính sách. |
 
-- Backend: PHP thuần theo kiểu page-controller.
-- Database: MySQL/MariaDB, kết nối bằng PDO.
-- Frontend: HTML5, CSS3, JavaScript thuần.
-- Giao diện: CSS Grid, Flexbox, media query responsive.
-- Icon: Lucide Icons qua CDN.
-- Font: Plus Jakarta Sans qua Google Fonts.
-- Thanh toán: chuyển khoản thủ công, MoMo Sandbox và cổng mô phỏng.
-- Video: URL trực tiếp, YouTube, Google Drive preview.
+### Quản trị viên
 
-## Yêu cầu môi trường
+| Module | Chức năng |
+| --- | --- |
+| Dashboard | Thống kê khóa học, học viên, doanh thu, đơn chờ; xử lý nhanh đơn hàng. |
+| Khóa học | CRUD, xuất bản, tìm kiếm, phân trang, xóa hàng loạt. |
+| Bài học | Quản lý nội dung, video, thời lượng, thứ tự, học thử; lọc, phân trang. |
+| Quiz | CRUD quiz, bật/tắt, điểm đạt, quản lý câu hỏi và đáp án. |
+| Đơn hàng | CRUD, tìm kiếm, lọc, duyệt/hủy và đồng bộ quyền học theo đơn hàng. |
+| Người dùng | Quản lý tài khoản, trạng thái hoạt động, vai trò admin; xem và thu hồi quyền học; cấp quyền qua tạo/duyệt đơn. |
 
-- XAMPP hoặc môi trường tương đương có Apache, PHP và MySQL/MariaDB.
-- PHP 8.0 trở lên.
-- MySQL hoặc MariaDB.
-- Extension PHP nên có:
-  - `pdo_mysql`
-  - `curl`
-  - `mbstring`
+## Công nghệ
+
+| Thành phần | Công nghệ |
+| --- | --- |
+| Backend | PHP 8.0+, page-controller |
+| Database | MySQL/MariaDB, PDO, InnoDB, utf8mb4 |
+| Frontend | HTML5, CSS3, JavaScript thuần |
+| UI | CSS Grid, Flexbox, media queries, Lucide Icons, Plus Jakarta Sans |
+| Web server | Apache (XAMPP hoặc tương đương) |
+| Video | MP4 trực tiếp, YouTube, Google Drive preview |
+| Thanh toán | Chuyển khoản thủ công, MoMo Sandbox, cổng mô phỏng |
+
+## Kiến trúc
+
+Ứng dụng dùng mô hình **page-controller**: trang PHP xử lý request, nghiệp vụ, truy vấn PDO và trả về HTML. Các thành phần dùng chung nằm trong `config/` và `includes/`. Đây không phải kiến trúc MVC hoặc REST API.
+
+```mermaid
+flowchart LR
+    U[Khách truy cập / Học viên] --> W[Web PHP]
+    A[Quản trị viên] --> W
+    W --> H[Config và Helpers]
+    W --> D[(MySQL / MariaDB)]
+    W --> P[MoMo Sandbox]
+    W --> V[Trình phát video]
+    V --> E[MP4 / YouTube / Google Drive]
+```
+
+- Presentation: HTML, CSS, JavaScript, header/footer và trang người dùng/admin.
+- Application: nghiệp vụ đăng nhập, khóa học, giỏ hàng, đơn hàng, học tập và quản trị.
+- Data access: PDO, prepared statements tại nhiều truy vấn, khóa ngoại và ràng buộc dữ liệu.
+- External services: MoMo Sandbox, video và tài nguyên giao diện bên ngoài.
 
 ## Cài đặt và chạy dự án
 
-1. Đặt thư mục dự án tại:
+### 1. Yêu cầu môi trường
 
-```text
-C:\xampp\htdocs\BTL_Web
+- Git (nếu clone mã nguồn).
+- XAMPP hoặc Apache, PHP 8.0+, MySQL/MariaDB tương đương.
+- PHP extensions: `pdo_mysql`, `curl` (MoMo), `mbstring`.
+- Internet khi dùng video ngoài, CDN hoặc MoMo Sandbox.
+
+### 2. Tải mã nguồn
+
+Ví dụ Windows với XAMPP tại `C:\xampp`:
+
+```powershell
+cd C:\xampp\htdocs
+git clone https://github.com/Khanggolder/BTL_Web.git
+cd BTL_Web
 ```
 
-2. Bật Apache và MySQL trong XAMPP.
+Hoặc tải ZIP từ GitHub, giải nén thành thư mục `BTL_Web` trong `htdocs`.
 
-3. Tạo database nếu chưa có:
+### 3. Khởi tạo cơ sở dữ liệu
+
+Bật Apache và MySQL trong XAMPP Control Panel. Mở [phpMyAdmin](http://localhost/phpmyadmin/) và import **một trong hai** file:
+
+| File | Mục đích |
+| --- | --- |
+| [database.sql](database.sql) | Schema và dữ liệu mẫu. |
+| [import_this_database.sql](import_this_database.sql) | Bản dữ liệu demo đầy đủ. |
+
+Các script sử dụng database `elearning_db`. Nếu cần tạo trước:
 
 ```sql
-CREATE DATABASE elearning_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS elearning_db
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-4. Import file:
+> [!WARNING]
+> Chỉ import vào môi trường local/demo. `database.sql` có lệnh `DROP TABLE`. Sao lưu dữ liệu trước khi import vào database hiện có. Không import cả hai file liên tiếp.
 
-```text
-database.sql
+### 4. Cấu hình môi trường
+
+Tạo `.env` từ [`.env.example`](.env.example):
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-File `database.sql` chứa schema và dữ liệu mẫu/demo cho hệ thống. Nếu cần import đúng bản dữ liệu demo đầy đủ đang dùng trong dự án, có thể dùng `import_this_database.sql`.
+Điền cấu hình phù hợp:
 
-5. Tạo file `.env` từ `.env.example` và điền cấu hình phù hợp:
-
-```env
+```dotenv
 DB_HOST=localhost
-DB_USER=root
-DB_PASS=
+DB_USER=your_database_user
+DB_PASS=your_database_password
 DB_NAME=elearning_db
 
 MOMO_ENDPOINT=https://test-payment.momo.vn/v2/gateway/api/create
@@ -97,214 +145,221 @@ MOMO_ACCESS_KEY=your_momo_access_key
 MOMO_SECRET_KEY=your_momo_secret_key
 ```
 
-6. Truy cập website:
+XAMPP mặc định thường dùng `root` và mật khẩu trống nếu chưa cấu hình; chỉ sử dụng ở local. Có thể dùng chuyển khoản hoặc cổng mô phỏng nếu chưa có credential MoMo. `.env` được loại trừ bởi [`.gitignore`](.gitignore); không commit credential thật.
 
-```text
-http://localhost/BTL_Web/
-```
+### 5. Truy cập hệ thống
 
-Nếu Apache chạy port khác, ví dụ `8080`, truy cập:
-
-```text
-http://localhost:8080/BTL_Web/
-```
-
-## Cấu trúc thư mục
-
-```text
-BTL_Web/
-├── admin/                 Trang quản trị
-├── assets/
-│   ├── css/               CSS giao diện người dùng và admin
-│   ├── js/                JavaScript admin menu/confirm
-│   └── images/            Ảnh giao diện đang dùng, ví dụ login.webp
-├── config/                Đọc .env và kết nối database
-├── includes/              Header, footer, auth, pagination, quiz schema, video helper
-├── database.sql           Schema và dữ liệu mẫu
-├── import_this_database.sql Dữ liệu demo đầy đủ để import khi cần
-├── README.md              Tài liệu hướng dẫn dự án
-├── .env.example           Mẫu biến môi trường
-└── .gitignore             Loại trừ file môi trường và file tạm
-```
-
-## Các file chính
-
-### Người dùng
-
-| File | Vai trò |
+| Giao diện | URL local |
 | --- | --- |
-| `index.php` | Trang chủ, hiển thị hero và khóa học nổi bật. |
-| `courses.php` | Danh sách khóa học, tìm kiếm/lọc/sắp xếp/phân trang. |
-| `course-detail.php` | Chi tiết khóa học, curriculum, học thử, phân trang bài học, thêm giỏ/mua ngay. |
-| `cart.php` | Giỏ hàng, thêm/xóa khóa học, mua ngay. |
-| `checkout.php` | Tạo đơn hàng và điều hướng thanh toán. |
-| `order-success.php` | Trang kết quả đặt hàng/thanh toán. |
-| `orders.php` | Lịch sử đơn hàng của người dùng, có phân trang. |
-| `profile.php` | Hồ sơ cá nhân, khóa học đã mua và đơn hàng, có phân trang. |
-| `learning.php` | Học video, quiz, ghi chú có phân trang và tiến độ học. |
-| `login.php` | Đăng nhập và nạp role vào session. |
-| `signup.php` | Đăng ký tài khoản và tạo role user. |
-| `logout.php` | Đăng xuất. |
-| `momo_payment.php` | Tạo giao dịch MoMo Sandbox. |
-| `momo_callback.php` | Xử lý callback MoMo. |
-| `gateway_payment.php` | Cổng thanh toán mô phỏng. |
-| `about.php` | Trang giới thiệu LearnHub. |
-| `contact.php` | Trang liên hệ, thông tin hỗ trợ và quy trình hỗ trợ. |
+| Trang chủ | `http://localhost/BTL_Web/` |
+| Đăng ký | `http://localhost/BTL_Web/signup.php` |
+| Đăng nhập | `http://localhost/BTL_Web/login.php` |
+| Khóa học | `http://localhost/BTL_Web/courses.php` |
+| Admin | `http://localhost/BTL_Web/admin/dashboard.php` |
 
-### Admin
-
-| File | Vai trò |
-| --- | --- |
-| `admin/dashboard.php` | Dashboard thống kê và xử lý nhanh đơn hàng. |
-| `admin/courses.php` | CRUD khóa học, tìm kiếm, phân trang, xóa hàng loạt và xem bài học trong khóa. |
-| `admin/lessons.php` | CRUD bài học, lọc/phân trang, preview video và quản lý quiz trong bài học. |
-| `admin/orders.php` | CRUD đơn hàng, tìm kiếm/lọc/phân trang, duyệt/hủy đơn và đồng bộ enrollment. |
-| `admin/users.php` | CRUD user, tìm kiếm/phân trang, role, trạng thái tài khoản và quyền học. |
-
-### Dùng chung
-
-| File | Vai trò |
-| --- | --- |
-| `config/env.php` | Đọc biến môi trường từ `.env`. |
-| `config/db.php` | Kết nối PDO và cấu hình timezone. |
-| `includes/auth_check.php` | Kiểm tra đăng nhập, role và quyền admin. |
-| `includes/header.php` | Header người dùng, menu, tìm kiếm, giỏ hàng và user dropdown. |
-| `includes/footer.php` | Footer và script giao diện chung. |
-| `includes/pagination.php` | Helper phân trang dùng chung cho user và admin. |
-| `includes/video_helper.php` | Helper xử lý YouTube/Google Drive video URL. |
-| `includes/quiz_schema.php` | Đảm bảo các bảng quiz tồn tại khi cần. |
-
-## Database
-
-Database chính: `elearning_db`.
-
-File `database.sql` hiện có 16 bảng chính:
-
-- `users`
-- `user_roles`
-- `courses`
-- `lessons`
-- `enrollments`
-- `lesson_progress`
-- `lesson_notes`
-- `quizzes`
-- `quiz_questions`
-- `quiz_options`
-- `quiz_attempts`
-- `quiz_attempt_answers`
-- `carts`
-- `cart_items`
-- `orders`
-- `order_items`
-
-Các nhóm dữ liệu chính:
-
-- User và phân quyền: `users`, `user_roles`.
-- Khóa học và bài học: `courses`, `lessons`, `enrollments`.
-- Tiến độ học: `lesson_progress`, `lesson_notes`.
-- Quiz: `quizzes`, `quiz_questions`, `quiz_options`, `quiz_attempts`, `quiz_attempt_answers`.
-- Giỏ hàng và đơn hàng: `carts`, `cart_items`, `orders`, `order_items`.
+Nếu Apache chạy port khác, thay `localhost` bằng `localhost:8080` hoặc port tương ứng.
 
 ## Phân quyền
 
-Dự án sử dụng role trong bảng `user_roles`:
+| Vai trò | Quyền truy cập |
+| --- | --- |
+| Khách | Trang công khai, khóa đã xuất bản, học thử, đăng ký. |
+| `ROLE_USER` | Giỏ hàng, checkout, đơn hàng, hồ sơ và nội dung có quyền học. |
+| `ROLE_ADMIN` | Trang quản trị và quản lý dữ liệu. |
 
-- `ROLE_USER`: người dùng thường.
-- `ROLE_ADMIN`: quản trị viên.
-
-Muốn cấp quyền admin cho một user, thêm role vào database:
+Để tạo admin local, đăng ký tài khoản mới rồi chạy câu SQL sau bằng quyền quản trị database, thay email mẫu bằng email vừa đăng ký:
 
 ```sql
-INSERT INTO user_roles (user_id, role)
-VALUES (USER_ID_CAN_CAP_QUYEN, 'ROLE_ADMIN');
+INSERT IGNORE INTO user_roles (user_id, role)
+SELECT id, 'ROLE_ADMIN' FROM users
+WHERE email = 'your-local-admin@example.com';
 ```
 
-Sau khi đổi quyền, user nên đăng xuất và đăng nhập lại để session cập nhật role.
+Đăng xuất và đăng nhập lại để cập nhật vai trò trong session. Không công khai mật khẩu quản trị.
 
-## Luồng học trực tuyến
+## Quy trình nghiệp vụ
 
-1. User đăng nhập.
-2. User mua khóa học hoặc được admin cấp quyền học.
-3. Hệ thống tạo bản ghi trong `enrollments`.
-4. User vào `learning.php` để học.
-5. Hệ thống kiểm tra quyền học theo `user_id` và `course_id`.
-6. User xem video, lưu vị trí video và trạng thái đã xem.
-7. Nếu bài học có quiz active, user cần làm quiz đạt điểm yêu cầu để hoàn thành bài.
-8. User có thể tạo ghi chú theo bài học và vị trí video.
-9. Tiến độ khóa học được tính từ `lesson_progress`.
+### Mua khóa học
 
-## Quiz bài học
+```mermaid
+flowchart TD
+    A[Chọn khóa học] --> B[Đăng nhập / Giỏ hàng]
+    B --> C[Checkout]
+    C --> D[Đơn hàng PENDING]
+    D --> E{Phương thức thanh toán}
+    E -->|Chuyển khoản| F[Admin duyệt]
+    E -->|MoMo Sandbox| G[Xác minh kết quả trả về]
+    E -->|Cổng mô phỏng| H[Xác nhận demo]
+    F --> I[COMPLETED]
+    G -->|Thành công| I
+    H --> I
+    D -->|Admin hủy| J[CANCELLED]
+    G -->|Thất bại| K[Không cấp quyền học]
+    I --> L[Tạo quyền học / Enrollment]
+```
 
-Quiz được gắn với từng bài học trong `admin/lessons.php`.
+Đơn hàng lưu tên và giá khóa học tại thời điểm đặt. Khi hoàn tất, hệ thống tạo enrollment tương ứng.
 
-Admin có thể:
+### Học và đánh giá
 
-- Tạo quiz khi thêm hoặc sửa bài học.
-- Bật/tắt quiz.
-- Cấu hình điểm đạt.
-- Thêm/sửa/xóa câu hỏi.
-- Thêm/sửa/xóa đáp án và chọn đáp án đúng.
-- Xem quiz ngay trong trang chi tiết bài học.
+1. Kiểm tra đăng nhập và enrollment active.
+2. Hiển thị bài theo thứ tự và khôi phục vị trí phát nếu được hỗ trợ.
+3. Xem video, ghi chú và cập nhật trạng thái học.
+4. Với bài có quiz active, kiểm tra kết quả đạt ngưỡng hoàn thành.
+5. Lưu lần làm quiz, điểm và câu trả lời; cho phép làm lại.
+6. Đồng bộ tiến độ theo số bài hoàn thành.
 
-User có thể:
-
-- Làm quiz trong trang học.
-- Xem kết quả sau khi nộp.
-- Làm lại quiz.
-- Hoàn thành bài học khi đạt điểm yêu cầu.
+Tiến độ (%) = số bài hoàn thành / tổng số bài × 100; nếu chưa có bài, tiến độ là 0. Quiz được quản lý trong `admin/lessons.php`, điểm đạt mặc định 70, cấu hình từ 1 đến 100. Mỗi câu hỏi cần ít nhất hai đáp án và một đáp án đúng.
 
 ## Thanh toán
 
-Dự án hỗ trợ các luồng thanh toán sau:
+| Phương thức | Chế độ | Xử lý |
+| --- | --- | --- |
+| `BANK_TRANSFER` | Thủ công | Chờ admin duyệt. |
+| `MOMO` | Sandbox | API thử nghiệm; kiểm tra chữ ký, số tiền, đơn hàng khi xử lý kết quả. |
+| `PAYPAL` | Mô phỏng | Xác nhận tại cổng demo. |
+| `VNPAY` | Mô phỏng | Xác nhận tại cổng demo. |
+| `CREDIT_CARD` | Mô phỏng | Xác nhận tại cổng demo. |
 
-- Chuyển khoản thủ công: đơn ở trạng thái chờ, admin duyệt để mở quyền học.
-- MoMo Sandbox: gọi API tạo giao dịch và xử lý callback.
-- PayPal/VNPay/Card mô phỏng: dùng để demo luồng thanh toán thành công.
+Trạng thái: `PENDING`, `COMPLETED`, `CANCELLED`.
 
-Các biến MoMo được đọc từ `.env`, không hard-code credential trong source.
+> [!NOTE]
+> PayPal, VNPay và thẻ không phải tích hợp cổng thanh toán thật. Không nhập thông tin thẻ thật hoặc xử lý tiền thật. MoMo yêu cầu credential Sandbox hợp lệ; callback hiện phụ thuộc session người dùng và chưa được xác nhận cho IPN độc lập trong production.
 
-## Responsive
+## Cơ sở dữ liệu
 
-Dự án có responsive cho cả trang người dùng và admin:
+Database `elearning_db` gồm 16 bảng chính:
 
-- Header người dùng chuyển sang menu mobile ở màn hình nhỏ và dùng nền sáng cùng tông với trang khóa học.
-- Form login/signup tối ưu mobile, có layout dạng box gọn trên màn hình nhỏ.
-- Trang khóa học, chi tiết khóa học, learning và contact có layout co giãn theo `%`.
-- Các danh sách dài có phân trang dùng chung qua `includes/pagination.php`.
-- Admin có sidebar mobile thông qua `assets/js/admin-menu.js`.
-- Các bảng admin dùng bố cục responsive; những bảng nhiều cột có cuộn ngang trên mobile để tránh vỡ layout.
-- Scrollbar được làm rõ màu kéo để dễ thấy khi cuộn trang.
+| Nhóm | Bảng |
+| --- | --- |
+| Tài khoản | `users`, `user_roles` |
+| Khóa học | `courses`, `lessons`, `enrollments` |
+| Tiến độ | `lesson_progress`, `lesson_notes` |
+| Quiz | `quizzes`, `quiz_questions`, `quiz_options`, `quiz_attempts`, `quiz_attempt_answers` |
+| Giỏ hàng | `carts`, `cart_items` |
+| Đơn hàng | `orders`, `order_items` |
 
-## Ghi chú quan trọng khi demo
+### ERD rút gọn
 
-- Nên chạy trên Chrome ở zoom 100% để kiểm tra layout thật.
-- Nếu dùng MoMo Sandbox, cần credential hợp lệ và kết nối mạng ổn định.
-- Nếu không muốn phụ thuộc cổng thanh toán online, có thể demo chuyển khoản thủ công hoặc cổng mô phỏng.
-- Khóa học nổi bật ở trang chủ dựa trên `courses.published = 1`, sắp xếp theo `enrollment_count` giảm dần và giới hạn 3 khóa.
-- Trang học chỉ mở khi user có enrollment active.
-- Bài học có quiz cần đạt điểm yêu cầu để hoàn thành hợp lệ.
-- Nên kiểm tra các trang có phân trang sau khi thêm nhiều dữ liệu: `courses.php`, `profile.php`, `orders.php`, `learning.php`, `course-detail.php`, `admin/courses.php`, `admin/lessons.php`, `admin/orders.php`, `admin/users.php`.
-
-## Kiểm tra nhanh sau khi chỉnh sửa
-
-Có thể kiểm tra cú pháp PHP bằng XAMPP PHP:
-
-```powershell
-C:\xampp\php\php.exe -l index.php
-C:\xampp\php\php.exe -l courses.php
-C:\xampp\php\php.exe -l course-detail.php
-C:\xampp\php\php.exe -l learning.php
-C:\xampp\php\php.exe -l profile.php
-C:\xampp\php\php.exe -l orders.php
-C:\xampp\php\php.exe -l admin\courses.php
-C:\xampp\php\php.exe -l admin\lessons.php
-C:\xampp\php\php.exe -l admin\orders.php
-C:\xampp\php\php.exe -l admin\users.php
-C:\xampp\php\php.exe -l includes\pagination.php
+```mermaid
+erDiagram
+    USERS ||--o{ USER_ROLES : has
+    USERS ||--o| CARTS : owns
+    CARTS ||--o{ CART_ITEMS : contains
+    COURSES ||--o{ CART_ITEMS : selected
+    USERS ||--o{ ORDERS : places
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    COURSES ||--o{ ORDER_ITEMS : purchased
+    USERS ||--o{ ENROLLMENTS : receives
+    COURSES ||--o{ ENROLLMENTS : grants
+    COURSES ||--o{ LESSONS : contains
+    USERS ||--o{ LESSON_PROGRESS : tracks
+    LESSONS ||--o{ LESSON_PROGRESS : records
+    USERS ||--o{ LESSON_NOTES : writes
+    LESSONS ||--o{ LESSON_NOTES : attaches
+    LESSONS ||--o{ QUIZZES : contains
+    QUIZZES ||--o{ QUIZ_QUESTIONS : includes
+    QUIZ_QUESTIONS ||--o{ QUIZ_OPTIONS : offers
+    USERS ||--o{ QUIZ_ATTEMPTS : submits
+    QUIZZES ||--o{ QUIZ_ATTEMPTS : records
+    QUIZ_ATTEMPTS ||--o{ QUIZ_ATTEMPT_ANSWERS : contains
+    QUIZ_QUESTIONS ||--o{ QUIZ_ATTEMPT_ANSWERS : answered
+    QUIZ_OPTIONS |o--o{ QUIZ_ATTEMPT_ANSWERS : selected
 ```
 
-Hoặc kiểm tra toàn bộ file PHP bằng PowerShell:
+Xem [database.sql](database.sql) để biết schema chi tiết.
+
+## Cấu trúc mã nguồn
+
+```text
+BTL_Web/
+├── admin/                     # Dashboard, courses, lessons, orders, users
+├── assets/                    # CSS, JavaScript, images
+├── config/                    # .env và PDO
+├── includes/                  # Auth, layout, pagination, quiz, video helpers
+├── index.php                  # Trang chủ
+├── courses.php                # Danh sách khóa học
+├── course-detail.php          # Chi tiết khóa học
+├── cart.php                   # Giỏ hàng
+├── checkout.php               # Tạo đơn hàng
+├── learning.php               # Video, quiz, ghi chú và tiến độ
+├── profile.php                # Hồ sơ học viên
+├── orders.php                 # Lịch sử đơn hàng
+├── login.php / signup.php / logout.php
+├── momo_payment.php / momo_callback.php
+├── gateway_payment.php        # Thanh toán mô phỏng
+├── order-success.php
+├── database.sql
+├── import_this_database.sql
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+| Thành phần dùng chung | Trách nhiệm |
+| --- | --- |
+| [config/env.php](config/env.php) | Đọc biến môi trường. |
+| [config/db.php](config/db.php) | PDO và timezone. |
+| [includes/auth_check.php](includes/auth_check.php) | Kiểm tra đăng nhập và admin. |
+| [header.php](includes/header.php), [footer.php](includes/footer.php) | Bố cục giao diện. |
+| [includes/pagination.php](includes/pagination.php) | Phân trang. |
+| [includes/video_helper.php](includes/video_helper.php) | Chuẩn hóa URL YouTube/Google Drive. |
+| [includes/quiz_schema.php](includes/quiz_schema.php) | Khởi tạo schema quiz khi cần. |
+
+## Kiểm tra và trình diễn
+
+Kiểm tra cú pháp toàn bộ PHP trên PowerShell:
 
 ```powershell
-Get-ChildItem -Recurse -Filter *.php | ForEach-Object { C:\xampp\php\php.exe -l $_.FullName }
+Get-ChildItem -Recurse -Filter *.php | ForEach-Object {
+    & 'C:\xampp\php\php.exe' -l $_.FullName
+    if ($LASTEXITCODE -ne 0) { throw "PHP lint failed: $($_.FullName)" }
+}
 ```
+
+### Checklist kiểm thử thủ công
+
+Các kịch bản dưới đây là đề xuất, không phải kết quả kiểm thử đã chạy.
+
+| ID | Kịch bản | Kết quả mong đợi |
+| --- | --- | --- |
+| SM-01 | Đăng ký và đăng nhập | Thành công với dữ liệu hợp lệ; từ chối email trùng. |
+| SM-02 | Tìm kiếm/lọc/phân trang | Hiển thị khóa đã xuất bản phù hợp. |
+| SM-03 | Thêm khóa trùng vào giỏ | Không tạo hai mục giống nhau. |
+| SM-04 | Đặt đơn chuyển khoản | PENDING; chưa cấp quyền từ đơn đó. |
+| SM-05 | Duyệt đơn hoặc thanh toán mô phỏng | Hoàn tất, cấp quyền học. |
+| SM-06 | Truy cập nội dung chưa sở hữu | Từ chối truy cập. |
+| SM-07 | Học video, ghi chú, quiz | Lưu dữ liệu và chấm theo ngưỡng. |
+| SM-08 | User thường truy cập admin | Từ chối truy cập. |
+| SM-09 | Desktop và mobile | Menu, biểu mẫu, bảng và phân trang sử dụng được. |
+
+Ưu tiên chuyển khoản hoặc cổng mô phỏng khi demo offline phần thanh toán. Với MoMo, kiểm tra credential Sandbox và URL trả về. Kiểm tra giao diện trên Chrome ở zoom 100%.
+
+## Giới hạn và hướng phát triển
+
+Dự án hiện phục vụ học tập/demo; cần kiểm thử và đánh giá bảo mật trước khi xử lý dữ liệu hoặc tiền thật. Các cải tiến sau là đề xuất, chưa được tuyên bố đã triển khai:
+
+- Tách nghiệp vụ và truy cập dữ liệu khỏi page-controller.
+- Chuẩn hóa CSRF, session, phân quyền, validation và xử lý lỗi.
+- Hoàn thiện callback/IPN độc lập, chống xử lý trùng và đối soát.
+- Bổ sung kiểm thử tự động, CI và tài liệu triển khai.
+- Tách schema/dữ liệu mẫu và rà soát thông tin nhạy cảm trước khi chia sẻ.
+
+## Quy ước phát triển
+
+Đề xuất [Conventional Commits](https://www.conventionalcommits.org/) cho các thay đổi tiếp theo:
+
+```text
+feat(learning): add lesson progress tracking
+fix(cart): prevent duplicate course entries
+refactor(auth): extract role validation
+docs(readme): clarify local setup instructions
+test(quiz): cover passing score validation
+```
+
+Với thay đổi chức năng, nên tạo branch riêng, kiểm tra cú pháp và kịch bản liên quan trước khi mở pull request vào `main`. Không commit `.env`, mật khẩu hoặc dữ liệu nhạy cảm.
+
+---
+
+**Repository:** [Khanggolder/BTL_Web](https://github.com/Khanggolder/BTL_Web)  
+**Project:** LearnHub · PHP / MySQL · E-learning
